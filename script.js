@@ -65,20 +65,40 @@ function getBestRecord(levelId) {
 /* ═══════════════════════════════════════════════════════════
    Badcase 类型定义（13种）
    ═══════════════════════════════════════════════════════════ */
+/* 5 个专业评测维度（与 AIGC 质检标准对齐）
+   ① 人体解剖  ② 空间物理  ③ 材质渲染  ④ 语义内容  ⑤ 运动时序 */
 const BADCASE_TYPES = [
-  { id: 'fingers',     label: '多手指',    icon: '✋', dim: '人体结构',  desc: '手部出现 6 根或以上手指，或手指结构严重变形' },
-  { id: 'face',        label: '人脸崩坏',  icon: '👤', dim: '人体结构',  desc: '五官位置错位、出现幽灵重影或面部对称性严重失常' },
-  { id: 'text',        label: '文字乱码',  icon: '🔤', dim: '语义内容',  desc: '画面中文字混入无意义符号、字形错误或完全不可读' },
-  { id: 'clip',        label: '物体穿模',  icon: '◈',  dim: '空间关系',  desc: '两个物体在空间上发生不合理的相互穿插或嵌入' },
-  { id: 'deform',      label: '主体变形',  icon: '⚠',  dim: '人体结构',  desc: '主体（人/动物/物体）比例异常，如头部过小或四肢扭曲' },
-  { id: 'cut',         label: '镜头不连续',icon: '🎬', dim: '时序一致性', desc: '相邻视频帧间背景颜色、光照或场景发生突变，无过渡' },
-  { id: 'motion',      label: '动作不自然',icon: '⚡', dim: '时序一致性', desc: '关节角度超出人体运动极限，或肢体运动轨迹在物理上不合理' },
-  { id: 'semantic',    label: '语义不一致',icon: '🧠', dim: '语义内容',  desc: '画面中出现与场景主题无关的物体，或内容违背常识逻辑' },
-  { id: 'lighting',    label: '光影错误',  icon: '☀',  dim: '光照渲染',  desc: '阴影方向与光源位置矛盾，或主体受光方向与环境不一致' },
-  { id: 'texture',     label: '纹理重复',  icon: '⬛', dim: '材质细节',  desc: '大面积材质区域出现明显的复制粘贴纹理块，缺乏随机性' },
-  { id: 'perspective', label: '透视畸变',  icon: '⬡',  dim: '空间关系',  desc: '建筑或场景中的线条不遵循统一消失点，透视逻辑矛盾' },
-  { id: 'colorbleed',  label: '色彩溢出',  icon: '🎨', dim: '色彩细节',  desc: '某区域颜色向周围渗透晕染，污染相邻区域，形成不自然色晕' },
-  { id: 'bodymerge',   label: '肢体融合',  icon: '🔗', dim: '人体结构',  desc: '两个主体的肢体在接触区域边界消失，融合为一个连续体' },
+  // ── 人体解剖：人/动物身体结构合理性 ─────────────
+  { id: 'fingers',     label: '多手指',    icon: '✋', dim: '人体解剖',
+    desc: '手部出现 6 根或以上手指，或手指形态严重变形' },
+  { id: 'face',        label: '人脸崩坏',  icon: '👤', dim: '人体解剖',
+    desc: '五官位置错位、出现幽灵重影，或左右眼/鼻/口严重不对称' },
+  { id: 'deform',      label: '主体变形',  icon: '⚠',  dim: '人体解剖',
+    desc: '人/动物/物体整体比例失调，如头部异常缩小或肢体异常拉长' },
+  { id: 'bodymerge',   label: '肢体融合',  icon: '🔗', dim: '人体解剖',
+    desc: '两个主体的肢体在接触处边界消失，融合为一个不可分割的连续体' },
+  // ── 空间物理：三维空间与物理规律合理性 ──────────
+  { id: 'clip',        label: '物体穿模',  icon: '◈',  dim: '空间物理',
+    desc: '两个固体物体发生不合理的空间穿插，违反刚体不可入原则' },
+  { id: 'perspective', label: '透视畸变',  icon: '⬡',  dim: '空间物理',
+    desc: '场景中平行线/建筑边缘不收敛至统一消失点，透视基准矛盾' },
+  { id: 'lighting',    label: '光影错误',  icon: '☀',  dim: '空间物理',
+    desc: '物体投影方向与光源位置矛盾，或阴影与环境光照方向不一致' },
+  // ── 材质渲染：材质细节与色彩生成质量 ────────────
+  { id: 'texture',     label: '纹理重复',  icon: '⬛', dim: '材质渲染',
+    desc: '大面积材质区域出现明显的复制粘贴纹理块，缺乏随机性与多样性' },
+  { id: 'colorbleed',  label: '色彩溢出',  icon: '🎨', dim: '材质渲染',
+    desc: '某物体颜色向周围渗透晕染，污染相邻区域形成不自然色晕' },
+  // ── 语义内容：文字与场景语义一致性 ──────────────
+  { id: 'text',        label: '文字乱码',  icon: '🔤', dim: '语义内容',
+    desc: '画面中文字混入无意义 Unicode 符号，字形错误或完全不可读' },
+  { id: 'semantic',    label: '语义不一致',icon: '🧠', dim: '语义内容',
+    desc: '画面元素与场景主题语义矛盾，或出现违背常识的无关联物体' },
+  // ── 运动时序：视频帧间连贯性（视频评测专用）──────
+  { id: 'motion',      label: '动作不自然',icon: '⚡', dim: '运动时序',
+    desc: '关节角度超出人体运动极限，或动作轨迹违反运动学规律' },
+  { id: 'cut',         label: '镜头不连续',icon: '🎬', dim: '运动时序',
+    desc: '相邻帧间背景/光照/场景发生无过渡突变，镜头切换完全不连贯' },
 ];
 
 /* ═══════════════════════════════════════════════════════════
@@ -143,7 +163,7 @@ const LEVELS = [
     description: '一张 AI 生成的未来主义建筑效果图，光影、纹理和透视关系存在缺陷。',
     timeLimit: 80, drawKey: 'level4',
     badcases: [
-      { id: 'bc4_light', x: 22, y: 58, r: 9, type: '光影错误',
+      { id: 'bc4_light', x: 24, y: 70, r: 10, type: '光影错误',
         description: '太阳光源位于画面左侧，但建筑阴影也投向左侧，方向完全相反。',
         suggestion: '建议在光照模型中引入物理一致性约束，确保阴影方向与光源位置匹配。' },
       { id: 'bc4_tex',   x: 48, y: 42, r: 11, type: '纹理重复',
@@ -200,7 +220,7 @@ const LEVELS = [
       { id: 'bc7_text',  x: 73, y: 15, r: 10, type: '文字乱码',
         description: '主标题文字中混入了无意义的 Unicode 符号，无法正常阅读。',
         suggestion: '专项优化文字排版生成，引入文字可读性损失和字符完整性约束。' },
-      { id: 'bc7_color', x: 28, y: 52, r: 9, type: '色彩溢出',
+      { id: 'bc7_color', x: 56, y: 50, r: 10, type: '色彩溢出',
         description: '左侧蓝色产品图的颜色渗透到右侧白色背景区域，形成色晕。',
         suggestion: '加强色彩区域边界约束，引入颜色分割清晰度损失。' },
       { id: 'bc7_persp', x: 73, y: 78, r: 9, type: '透视畸变',
@@ -217,10 +237,10 @@ const LEVELS = [
     description: '一张 AI 生成的现代客厅效果图，光照、材质和物体空间关系存在缺陷。',
     timeLimit: 70, drawKey: 'level8',
     badcases: [
-      { id: 'bc8_light', x: 25, y: 35, r: 9, type: '光影错误',
-        description: '窗户光源投射的沙发阴影方向与窗口位置矛盾，方向偏转超 90°。',
+      { id: 'bc8_light', x: 36, y: 66, r: 10, type: '光影错误',
+        description: '窗户光源在左侧，但沙发投影却向左延伸，阴影方向与光源完全矛盾。',
         suggestion: '引入物理光照渲染先验，使用 IBL 一致性约束优化室内光影生成。' },
-      { id: 'bc8_clip',  x: 73, y: 70, r: 9, type: '物体穿模',
+      { id: 'bc8_clip',  x: 77, y: 72, r: 9, type: '物体穿模',
         description: '茶几腿部穿透地毯表面，木腿在地毯内部仍清晰可见。',
         suggestion: '加强深度排序约束，确保物体与承载面之间的遮挡关系正确。' },
       { id: 'bc8_color', x: 28, y: 52, r: 10, type: '色彩溢出',
@@ -240,7 +260,7 @@ const LEVELS = [
       { id: 'bc9_motion', x: 68, y: 60, r: 9,  type: '动作不自然',
         description: 'Frame 2 中舞者左臂与上半身同时向同侧扭转，违反人体扭转极限。',
         suggestion: '引入人体扭转角度约束，加强关节联动运动学监督。' },
-      { id: 'bc9_color',  x: 73, y: 30, r: 9,  type: '色彩溢出',
+      { id: 'bc9_color',  x: 73, y: 42, r: 10, type: '色彩溢出',
         description: '舞者服装的金色在 Frame 2 中向周围空间大面积渗透扩散。',
         suggestion: '引入跨帧颜色一致性约束，限制主体服装颜色在时序上的溢出。' },
       { id: 'bc9_deform', x: 75, y: 88, r: 9,  type: '主体变形',
@@ -1192,17 +1212,20 @@ const DRAWERS = {
     }
     if(!T){ _hintRing(ctx,bx+bw*.5,H*.42,bw*.28,H*.12,'rgba(0,255,100,.3)',false); }
 
-    // BADCASE1 光影错误 — 太阳在左，阴影也在左
-    // 太阳
-    ctx.fillStyle='#ffcc00';
-    ctx.beginPath(); ctx.arc(W*.12,H*.18,W*.028,0,Math.PI*2); ctx.fill();
-    const sunGlow=ctx.createRadialGradient(W*.12,H*.18,0,W*.12,H*.18,W*.07);
-    sunGlow.addColorStop(0,'rgba(255,200,0,.3)'); sunGlow.addColorStop(1,'rgba(255,200,0,0)');
-    ctx.fillStyle=sunGlow; ctx.fillRect(0,0,W*.3,H*.4);
-    // 建筑阴影投向左（错误）
-    ctx.fillStyle='rgba(0,0,0,.5)';
+    // BADCASE1 光影错误 — 太阳在左，阴影也在左（方向矛盾）
+    // 太阳（明亮，左侧高位）
+    ctx.fillStyle='#ffdd00';
+    ctx.beginPath(); ctx.arc(W*.12,H*.18,W*.032,0,Math.PI*2); ctx.fill();
+    const sunGlow=ctx.createRadialGradient(W*.12,H*.18,0,W*.12,H*.18,W*.1);
+    sunGlow.addColorStop(0,'rgba(255,220,0,.5)'); sunGlow.addColorStop(1,'rgba(255,200,0,0)');
+    ctx.fillStyle=sunGlow; ctx.fillRect(0,0,W*.35,H*.5);
+    // 错误阴影：光源在左 → 阴影应在右，但此处投向左（更深色、更明显）
+    ctx.fillStyle='rgba(0,0,0,.65)';
     ctx.beginPath(); ctx.moveTo(bx,H*.65); ctx.lineTo(bx-W*.18,H*.65); ctx.lineTo(bx-W*.1,H*.75); ctx.lineTo(bx+W*.04,H*.75); ctx.closePath(); ctx.fill();
-    if(!T){ _hintRing(ctx,W*.22,H*.58,W*.08,H*.06,'rgba(255,150,0,.4)',false); }
+    // 正确方向参考：浅色虚线标出正确阴影位置（右侧）提供对比
+    ctx.strokeStyle='rgba(255,200,0,.25)'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(bx+bw,H*.65); ctx.lineTo(bx+bw+W*.16,H*.65); ctx.lineTo(bx+bw+W*.1,H*.73); ctx.lineTo(bx+bw-W*.04,H*.73); ctx.closePath(); ctx.stroke();
+    ctx.setLineDash([]);
 
     // BADCASE3 透视畸变 — 右侧楼边线向外扩散
     ctx.strokeStyle='#506080'; ctx.lineWidth=2;
@@ -1357,10 +1380,10 @@ const DRAWERS = {
     // 白色背景区（右半）
     ctx.fillStyle='#f0f0f5'; ctx.fillRect(W*.52,0,W*.48,H);
 
-    // BADCASE2 色彩溢出
-    const bleedGrd=ctx.createLinearGradient(W*.44,0,W*.62,0);
-    bleedGrd.addColorStop(0,'rgba(20,80,200,.0)'); bleedGrd.addColorStop(.3,'rgba(20,80,200,.6)'); bleedGrd.addColorStop(.7,'rgba(20,80,200,.15)'); bleedGrd.addColorStop(1,'rgba(20,80,200,0)');
-    ctx.fillStyle=bleedGrd; ctx.fillRect(W*.44,0,W*.2,H);
+    // BADCASE2 色彩溢出（蓝色从左侧产品区渗入右侧白色区域，峰值在边界右侧）
+    const bleedGrd=ctx.createLinearGradient(W*.48,0,W*.68,0);
+    bleedGrd.addColorStop(0,'rgba(20,80,200,.0)'); bleedGrd.addColorStop(.2,'rgba(20,80,200,.7)'); bleedGrd.addColorStop(.55,'rgba(20,80,200,.25)'); bleedGrd.addColorStop(1,'rgba(20,80,200,0)');
+    ctx.fillStyle=bleedGrd; ctx.fillRect(W*.48,0,W*.22,H);
     _hintRing(ctx,W*.28,H*.52,W*.12,H*.15,'rgba(0,200,255,.3)',T);
 
     // 产品（手机/设备）
@@ -1430,10 +1453,13 @@ const DRAWERS = {
     ctx.beginPath(); ctx.moveTo(W*.22,H*.08); ctx.lineTo(W*.22,H*.48); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(W*.12,H*.28); ctx.lineTo(W*.32,H*.28); ctx.stroke();
 
-    // BADCASE1 阴影方向错（窗在左，阴影指向右）
-    // 正确阴影应在右，但这里阴影指向左下
-    ctx.fillStyle='rgba(0,0,0,.2)';
+    // BADCASE1 阴影方向错（窗户光源在左，阴影却向左延伸，方向矛盾）
+    ctx.fillStyle='rgba(0,0,0,.45)';
     ctx.beginPath(); ctx.moveTo(W*.42,H*.58); ctx.lineTo(W*.22,H*.7); ctx.lineTo(W*.28,H*.72); ctx.lineTo(W*.5,H*.62); ctx.closePath(); ctx.fill();
+    // 箭头标注阴影方向（向左错误方向）
+    ctx.strokeStyle='rgba(255,100,0,.5)'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(W*.42,H*.64); ctx.lineTo(W*.24,H*.69); ctx.stroke();
+    ctx.setLineDash([]);
     _hintRing(ctx,W*.25,H*.35,W*.1,H*.15,'rgba(255,150,0,.35)',T);
 
     // 沙发（主体）
@@ -1509,11 +1535,11 @@ const DRAWERS = {
     _drawDancerF9(ctx,W*.73,W,H,true,true,T);
     ctx.fillStyle='rgba(40,200,40,.8)'; ctx.fillText('FRAME  02',W*.54,H*.08);
 
-    // BADCASE3 色彩溢出 — 服装金色向外蔓延
+    // BADCASE3 色彩溢出 — 服装金色向外蔓延（更明显的视觉效果）
     const dsx=W*.73, dsy=H*.42;
-    const csGrd=ctx.createRadialGradient(dsx,dsy,0,dsx,dsy,W*.18);
-    csGrd.addColorStop(0,'rgba(220,180,30,.4)'); csGrd.addColorStop(.5,'rgba(220,180,30,.12)'); csGrd.addColorStop(1,'rgba(220,180,30,0)');
-    ctx.fillStyle=csGrd; ctx.fillRect(MID,H*.2,W-MID,H*.4);
+    const csGrd=ctx.createRadialGradient(dsx,dsy,0,dsx,dsy,W*.22);
+    csGrd.addColorStop(0,'rgba(220,180,30,.65)'); csGrd.addColorStop(.35,'rgba(220,180,30,.28)'); csGrd.addColorStop(.7,'rgba(220,180,30,.08)'); csGrd.addColorStop(1,'rgba(220,180,30,0)');
+    ctx.fillStyle=csGrd; ctx.fillRect(MID,H*.15,W-MID,H*.55);
     _hintRing(ctx,dsx,H*.3,W*.12,H*.12,'rgba(255,150,0,.3)',T);
 
     // 帧分界
