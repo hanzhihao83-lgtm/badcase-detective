@@ -42,6 +42,27 @@ const DIFFICULTY_CONFIG = {
 let currentDifficulty = 'normal';
 
 /* ═══════════════════════════════════════════════════════════
+   本地存档（localStorage）
+   key 格式：badcase_l{levelId}_{difficulty}  →  { score, rating, date }
+   ═══════════════════════════════════════════════════════════ */
+function getProgress() {
+  try { return JSON.parse(localStorage.getItem('badcase_progress') || '{}'); }
+  catch { return {}; }
+}
+function saveProgress(levelId, score, rating) {
+  const p   = getProgress();
+  const key = `l${levelId}_${currentDifficulty}`;
+  if (!p[key] || p[key].score < score) {
+    p[key] = { score, rating, diff: currentDifficulty, date: new Date().toLocaleDateString('zh-CN') };
+    try { localStorage.setItem('badcase_progress', JSON.stringify(p)); } catch {}
+  }
+}
+function getBestRecord(levelId) {
+  const p = getProgress();
+  return p[`l${levelId}_${currentDifficulty}`] || null;
+}
+
+/* ═══════════════════════════════════════════════════════════
    Badcase 类型定义（13种）
    ═══════════════════════════════════════════════════════════ */
 const BADCASE_TYPES = [
@@ -316,14 +337,27 @@ function renderLevelSelect() {
     const diffCfg  = DIFFICULTY_CONFIG[currentDifficulty];
     const adjTime  = Math.round(level.timeLimit * diffCfg.timeScale);
     const diffMark = currentDifficulty === 'hard' ? '🔴' : currentDifficulty === 'easy' ? '🟢' : '🔵';
+    const best     = getBestRecord(level.id);
+    const ratingColorMap = { S: 'neon-yellow', A: 'neon-green', B: 'neon-blue', C: 'neon-red' };
+    const bestHTML = best
+      ? `<div class="level-best-badge rating-color-${best.rating}">
+           <span class="best-rating">${best.rating}</span>
+           <span class="best-score">${best.score} pts</span>
+         </div>`
+      : '';
+    const completedMark = best ? '<div class="level-completed-mark">✓</div>' : '';
 
     card.innerHTML = `
       <div class="level-card-thumb" id="tw-${level.id}">
         <div class="level-card-overlay"></div>
         <span class="level-num-badge">LEVEL ${String(level.id).padStart(2,'0')}</span>
+        ${completedMark}
       </div>
       <div class="level-card-body">
-        <div class="level-card-type">${level.type.toUpperCase()}</div>
+        <div class="level-card-type-row">
+          <span class="level-card-type">${level.type.toUpperCase()}</span>
+          ${bestHTML}
+        </div>
         <div class="level-card-title">${level.title}</div>
         <div class="level-card-desc">${level.description}</div>
         <div class="level-card-meta">
@@ -717,6 +751,15 @@ function endLevel() {
   if (bonus > 0) addScore(bonus);
 
   playSound('finish');
+
+  // 保存最佳成绩
+  const finalScore = gameState.score;
+  let finalRating = 'C';
+  if (finalScore >= 90) finalRating = 'S';
+  else if (finalScore >= 75) finalRating = 'A';
+  else if (finalScore >= 60) finalRating = 'B';
+  saveProgress(level.id, finalScore, finalRating);
+
   setTimeout(() => showResults(), 1200);
 }
 

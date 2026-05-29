@@ -1206,4 +1206,79 @@ a { color: var(--neon-b); text-decoration: none; }
   .difficulty-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
   .diff-desc { margin-left: 0; }
   .hud-center-right { gap: 12px; }
+  .difficulty-compare { grid-template-columns: 1fr; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   新增 Badcase 类型高亮（说明页）
+   ═══════════════════════════════════════════════════════════ */
+.bc-index-new {
+  border-color: rgba(192,64,255,.35);
+  background: rgba(192,64,255,.06);
+}
+.bc-index-new:hover {
+  border-color: var(--neon-p);
+  box-shadow: 0 0 12px rgba(192,64,255,.2);
+}
+
+/* 评分规则中的连击条目 */
+.rule-combo { border-left-color: var(--neon-y) !important; }
+.rule-combo .rule-mark { min-width: 64px; }
+
+/* 难度对比表（说明页） */
+.difficulty-compare {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+  margin-top: 4px;
+}
+.diff-compare-item {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.diff-compare-item ul { margin: 8px 0 0; padding-left: 16px; }
+.diff-compare-item li { font-size: .83rem; color: var(--text2); line-height: 1.8; }
+.diff-compare-name { font-family: var(--font-mono); font-size: .85rem; font-weight: 700; }
+.diff-easy  { border-left: 3px solid #00ff9d; }
+.diff-easy .diff-compare-name { color: #00ff9d; }
+.diff-normal{ border-left: 3px solid var(--neon-b); }
+.diff-normal .diff-compare-name { color: var(--neon-b); }
+.diff-hard  { border-left: 3px solid var(--neon-r); }
+.diff-hard .diff-compare-name { color: var(--neon-r); }
+
+/* ═══════════════════════════════════════════════════════════
+   关卡卡片 — 通关状态 & 最佳成绩
+   ═══════════════════════════════════════════════════════════ */
+.level-card-type-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 6px;
+}
+
+.level-completed-mark {
+  position: absolute; top: 8px; right: 8px;
+  width: 24px; height: 24px;
+  background: rgba(0,255,157,.2);
+  border: 1px solid var(--neon-g);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; color: var(--neon-g);
+  font-weight: 700;
+  box-shadow: 0 0 8px rgba(0,255,157,.3);
+}
+
+.level-best-badge {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: 1px solid;
+  font-family: var(--font-mono); font-size: .72rem;
+  flex-shrink: 0;
+}
+.level-best-badge .best-rating { font-weight: 900; font-size: .85rem; }
+.level-best-badge .best-score  { opacity: .85; }
+
+/* 各评级颜色 */
+.rating-color-S { border-color: var(--neon-y); color: var(--neon-y); background: rgba(255,204,0,.08); }
+.rating-color-A { border-color: var(--neon-g); color: var(--neon-g); background: rgba(0,255,157,.08); }
+.rating-color-B { border-color: var(--neon-b); color: var(--neon-b); background: rgba(0,212,255,.08); }
+.rating-color-C { border-color: var(--neon-r); color: var(--neon-r); background: rgba(255,16,80,.08); }

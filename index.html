@@ -64,12 +64,12 @@
 
       <div class="home-stats" aria-label="游戏数据">
         <div class="stat-item">
-          <span class="stat-val neon-blue">8</span>
+          <span class="stat-val neon-blue">13</span>
           <span class="stat-label">Badcase 类型</span>
         </div>
         <div class="stat-sep">·</div>
         <div class="stat-item">
-          <span class="stat-val neon-purple">3</span>
+          <span class="stat-val neon-purple">9</span>
           <span class="stat-label">评测关卡</span>
         </div>
         <div class="stat-sep">·</div>
@@ -82,7 +82,7 @@
 
     <div class="terminal-readout" aria-live="polite">
       <div class="t-line">[ SYS ] BADCASE_DETECTOR v2.7 INITIALIZED</div>
-      <div class="t-line">[ SYS ] AI_CONTENT_SCANNER ONLINE · 3 LEVELS LOADED</div>
+      <div class="t-line">[ SYS ] AI_CONTENT_SCANNER ONLINE · 9 LEVELS · 13 BADCASE TYPES</div>
       <div class="t-line t-blink">[ SYS ] AWAITING EVALUATOR INPUT ▮</div>
     </div>
   </section>
@@ -119,7 +119,7 @@
         <div class="inst-card">
           <div class="inst-num">03</div>
           <h3>归因判断</h3>
-          <p>从 8 种 Badcase 类型中选择最准确的分类，完成专业评测归因。</p>
+          <p>从 13 种 Badcase 类型中选择最准确的分类，完成专业评测归因。</p>
         </div>
         <div class="inst-card">
           <div class="inst-num">04</div>
@@ -130,7 +130,7 @@
 
       <!-- Badcase 类型索引 -->
       <div class="inst-section">
-        <h3 class="section-title"><span class="title-bracket">[</span> BADCASE 类型索引 <span class="title-bracket">]</span></h3>
+        <h3 class="section-title"><span class="title-bracket">[</span> BADCASE 类型索引（13种）<span class="title-bracket">]</span></h3>
         <div class="bc-index-grid">
           <div class="bc-index-item"><span class="bc-icon">✋</span><span>多手指</span></div>
           <div class="bc-index-item"><span class="bc-icon">👤</span><span>人脸崩坏</span></div>
@@ -140,6 +140,11 @@
           <div class="bc-index-item"><span class="bc-icon">🎬</span><span>镜头不连续</span></div>
           <div class="bc-index-item"><span class="bc-icon">⚡</span><span>动作不自然</span></div>
           <div class="bc-index-item"><span class="bc-icon">🧠</span><span>语义不一致</span></div>
+          <div class="bc-index-item bc-index-new"><span class="bc-icon">☀</span><span>光影错误</span></div>
+          <div class="bc-index-item bc-index-new"><span class="bc-icon">⬛</span><span>纹理重复</span></div>
+          <div class="bc-index-item bc-index-new"><span class="bc-icon">⬡</span><span>透视畸变</span></div>
+          <div class="bc-index-item bc-index-new"><span class="bc-icon">🎨</span><span>色彩溢出</span></div>
+          <div class="bc-index-item bc-index-new"><span class="bc-icon">🔗</span><span>肢体融合</span></div>
         </div>
       </div>
 
@@ -155,16 +160,63 @@
             <span class="rule-mark">+10</span>
             <span class="rule-text">选择正确问题类型</span>
           </div>
+          <div class="score-rule positive rule-combo">
+            <span class="rule-mark neon-yellow">×1.5 / ×2</span>
+            <span class="rule-text">连击加成：连续答对 2 次 ×1.5，3 次及以上 ×2</span>
+          </div>
+          <div class="score-rule positive">
+            <span class="rule-mark neon-green">+20</span>
+            <span class="rule-text">完美奖励：全部找到且零误判</span>
+          </div>
+          <div class="score-rule positive">
+            <span class="rule-mark neon-blue">+1/s</span>
+            <span class="rule-text">速度奖励：找完所有 Badcase 后，每剩余 1 秒 +1 分</span>
+          </div>
           <div class="score-rule negative">
             <span class="rule-mark">-5</span>
             <span class="rule-text">点击非问题区域（误判）</span>
           </div>
           <div class="score-rule negative">
             <span class="rule-mark">-3</span>
-            <span class="rule-text">选择错误问题类型</span>
+            <span class="rule-text">选择错误问题类型（同时重置连击）</span>
+          </div>
+          <div class="score-rule negative">
+            <span class="rule-mark">-15</span>
+            <span class="rule-text">使用提示扫描（2.5 秒短暂显示未找到的区域）</span>
           </div>
         </div>
         <p class="score-note">⚠ 时间结束或全部发现后自动提交。每个 Badcase 只能正确计分一次。</p>
+      </div>
+
+      <!-- 难度模式 -->
+      <div class="inst-section">
+        <h3 class="section-title"><span class="title-bracket">[</span> 难度模式 <span class="title-bracket">]</span></h3>
+        <div class="difficulty-compare">
+          <div class="diff-compare-item diff-easy">
+            <div class="diff-compare-name">🟢 简单</div>
+            <ul>
+              <li>时间 ×1.5（最宽裕）</li>
+              <li>惩罚减半</li>
+              <li>提示扫描 3 次</li>
+            </ul>
+          </div>
+          <div class="diff-compare-item diff-normal">
+            <div class="diff-compare-name">🔵 标准</div>
+            <ul>
+              <li>标准时间</li>
+              <li>标准惩罚</li>
+              <li>提示扫描 2 次</li>
+            </ul>
+          </div>
+          <div class="diff-compare-item diff-hard">
+            <div class="diff-compare-name">🔴 困难</div>
+            <ul>
+              <li>时间 ×0.7（最紧张）</li>
+              <li>惩罚 ×1.5</li>
+              <li>无提示扫描</li>
+            </ul>
+          </div>
+        </div>
       </div>
 
       <!-- 评级标准 -->
@@ -435,7 +487,7 @@
       <div class="about-hero">
         <h3 class="about-project-title">Badcase Detective</h3>
         <h4 class="about-project-subtitle">AI 漏洞侦探</h4>
-        <p class="about-summary">基于 AIGC 内容评测流程设计的网页互动小游戏，通过点击找茬和错误归因机制，模拟 AI 图像 / 视频评测中的 Badcase 识别流程。</p>
+        <p class="about-summary">基于 AIGC 内容评测流程设计的网页互动小游戏，通过点击找茬和错误归因机制，模拟 AI 图像 / 视频评测中的 Badcase 识别流程。收录 9 个关卡、13 种 Badcase 类型，支持简单 / 标准 / 困难三档难度。</p>
       </div>
 
       <div class="about-grid">
@@ -469,7 +521,7 @@
             <span class="tech-tag">CSS3</span>
             <span class="tech-tag">JavaScript</span>
             <span class="tech-tag">Canvas API</span>
-            <span class="tech-tag">Netlify</span>
+            <span class="tech-tag">GitHub Pages</span>
           </div>
         </div>
 
@@ -487,7 +539,7 @@
 
       <div class="about-deploy">
         <h4 class="about-card-title">部署方式</h4>
-        <p>将项目文件夹上传至 <strong>Netlify</strong> 或 <strong>Vercel</strong>，直接拖拽 <code>badcase-detective/</code> 文件夹即可一键发布。无需后端，无需数据库。</p>
+        <p>托管于 <strong>GitHub Pages</strong>，代码开源。也可拖拽 <code>badcase-detective/</code> 文件夹至 <strong>Netlify</strong> 或 <strong>Vercel</strong> 一键发布。无需后端，无需数据库，纯静态运行。</p>
       </div>
 
     </div>
@@ -497,7 +549,7 @@
   <!-- ============================
        MODAL: Badcase 类型选择
   ============================= -->
-  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this)closeModal()">
     <div class="modal-panel">
       <div class="modal-header">
         <div class="modal-title" id="modal-title">BADCASE CLASSIFIER</div>
