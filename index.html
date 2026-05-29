@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Badcase Detective | AI漏洞侦探</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 全局扫描线叠加层 -->
+  <div class="scanlines" aria-hidden="true"></div>
+  <!-- 页面切换过渡层 -->
+  <div id="transition-overlay" aria-hidden="true"></div>
+
+  <!-- ============================
+       PAGE: 首页 HOME
+  ============================= -->
+  <section id="page-home" class="page active" role="main">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- HUD 四角框 -->
+    <div class="hud-frame" aria-hidden="true">
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+    </div>
+
+    <div class="home-inner">
+      <div class="system-badge">
+        <span class="badge-dot"></span>
+        AI EVALUATION SYSTEM · BADCASE_DETECTOR v2.7
+      </div>
+
+      <h1 class="game-title">
+        <span class="title-line-1" data-text="BADCASE">BADCASE</span>
+        <span class="title-line-2" data-text="DETECTIVE">DETECTIVE</span>
+      </h1>
+      <h2 class="game-subtitle">AI 漏洞侦探</h2>
+
+      <p class="game-tagline">
+        你是一名 AI 内容评测师<br>
+        请在生成画面中找出隐藏的 Badcase，并完成专业归因
+      </p>
+
+      <nav class="home-nav" aria-label="主导航">
+        <button class="btn btn-primary" onclick="navigateTo('page-levels')">
+          <span class="btn-icon">▶</span>
+          <span class="btn-text">开始游戏</span>
+          <span class="btn-en">START GAME</span>
+        </button>
+        <button class="btn btn-outline btn-purple" onclick="navigateTo('page-instructions')">
+          <span class="btn-icon">?</span>
+          <span class="btn-text">玩法说明</span>
+          <span class="btn-en">HOW TO PLAY</span>
+        </button>
+        <button class="btn btn-outline btn-cyan" onclick="navigateTo('page-about')">
+          <span class="btn-icon">◈</span>
+          <span class="btn-text">项目介绍</span>
+          <span class="btn-en">ABOUT</span>
+        </button>
+      </nav>
+
+      <div class="home-stats" aria-label="游戏数据">
+        <div class="stat-item">
+          <span class="stat-val neon-blue">8</span>
+          <span class="stat-label">Badcase 类型</span>
+        </div>
+        <div class="stat-sep">·</div>
+        <div class="stat-item">
+          <span class="stat-val neon-purple">3</span>
+          <span class="stat-label">评测关卡</span>
+        </div>
+        <div class="stat-sep">·</div>
+        <div class="stat-item">
+          <span class="stat-val neon-green">4</span>
+          <span class="stat-label">评级等级</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal-readout" aria-live="polite">
+      <div class="t-line">[ SYS ] BADCASE_DETECTOR v2.7 INITIALIZED</div>
+      <div class="t-line">[ SYS ] AI_CONTENT_SCANNER ONLINE · 3 LEVELS LOADED</div>
+      <div class="t-line t-blink">[ SYS ] AWAITING EVALUATOR INPUT ▮</div>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       PAGE: 玩法说明 INSTRUCTIONS
+  ============================= -->
+  <section id="page-instructions" class="page">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="page-header">
+      <button class="back-btn" onclick="navigateTo('page-home')" aria-label="返回首页">← 返回</button>
+      <div class="page-title-block">
+        <span class="page-label">MANUAL // 操作手册</span>
+        <h2 class="page-title">玩法说明</h2>
+      </div>
+    </header>
+
+    <div class="inst-content">
+
+      <!-- 游戏步骤 -->
+      <div class="inst-steps">
+        <div class="inst-card">
+          <div class="inst-num">01</div>
+          <h3>观察画面</h3>
+          <p>在限定时间内仔细观察 AI 生成的图像或视频帧，寻找画面中存在异常的区域。</p>
+        </div>
+        <div class="inst-card">
+          <div class="inst-num">02</div>
+          <h3>点击区域</h3>
+          <p>在发现异常的区域点击，系统弹出 Badcase 类型选择面板进行归因分析。</p>
+        </div>
+        <div class="inst-card">
+          <div class="inst-num">03</div>
+          <h3>归因判断</h3>
+          <p>从 8 种 Badcase 类型中选择最准确的分类，完成专业评测归因。</p>
+        </div>
+        <div class="inst-card">
+          <div class="inst-num">04</div>
+          <h3>生成报告</h3>
+          <p>时间结束后系统自动生成 AI 评测报告，包含评级与专业优化建议。</p>
+        </div>
+      </div>
+
+      <!-- Badcase 类型索引 -->
+      <div class="inst-section">
+        <h3 class="section-title"><span class="title-bracket">[</span> BADCASE 类型索引 <span class="title-bracket">]</span></h3>
+        <div class="bc-index-grid">
+          <div class="bc-index-item"><span class="bc-icon">✋</span><span>多手指</span></div>
+          <div class="bc-index-item"><span class="bc-icon">👤</span><span>人脸崩坏</span></div>
+          <div class="bc-index-item"><span class="bc-icon">🔤</span><span>文字乱码</span></div>
+          <div class="bc-index-item"><span class="bc-icon">◈</span><span>物体穿模</span></div>
+          <div class="bc-index-item"><span class="bc-icon">⚠</span><span>主体变形</span></div>
+          <div class="bc-index-item"><span class="bc-icon">🎬</span><span>镜头不连续</span></div>
+          <div class="bc-index-item"><span class="bc-icon">⚡</span><span>动作不自然</span></div>
+          <div class="bc-index-item"><span class="bc-icon">🧠</span><span>语义不一致</span></div>
+        </div>
+      </div>
+
+      <!-- 评分规则 -->
+      <div class="inst-section">
+        <h3 class="section-title"><span class="title-bracket">[</span> 评分规则 <span class="title-bracket">]</span></h3>
+        <div class="score-rules">
+          <div class="score-rule positive">
+            <span class="rule-mark">+10</span>
+            <span class="rule-text">点击正确问题区域</span>
+          </div>
+          <div class="score-rule positive">
+            <span class="rule-mark">+10</span>
+            <span class="rule-text">选择正确问题类型</span>
+          </div>
+          <div class="score-rule negative">
+            <span class="rule-mark">-5</span>
+            <span class="rule-text">点击非问题区域（误判）</span>
+          </div>
+          <div class="score-rule negative">
+            <span class="rule-mark">-3</span>
+            <span class="rule-text">选择错误问题类型</span>
+          </div>
+        </div>
+        <p class="score-note">⚠ 时间结束或全部发现后自动提交。每个 Badcase 只能正确计分一次。</p>
+      </div>
+
+      <!-- 评级标准 -->
+      <div class="inst-section">
+        <h3 class="section-title"><span class="title-bracket">[</span> 评级标准 <span class="title-bracket">]</span></h3>
+        <div class="rating-list">
+          <div class="rating-row">
+            <span class="rating-badge s-badge">S</span>
+            <span class="rating-name">AI 评测专家</span>
+            <span class="rating-score">90+ 分</span>
+          </div>
+          <div class="rating-row">
+            <span class="rating-badge a-badge">A</span>
+            <span class="rating-name">高级评测员</span>
+            <span class="rating-score">75 – 89 分</span>
+          </div>
+          <div class="rating-row">
+            <span class="rating-badge b-badge">B</span>
+            <span class="rating-name">初级评测员</span>
+            <span class="rating-score">60 – 74 分</span>
+          </div>
+          <div class="rating-row">
+            <span class="rating-badge c-badge">C</span>
+            <span class="rating-name">需要复盘</span>
+            <span class="rating-score">60 分以下</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <button class="btn btn-primary" onclick="navigateTo('page-levels')">开始游戏 ▶</button>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       PAGE: 关卡选择 LEVELS
+  ============================= -->
+  <section id="page-levels" class="page">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="page-header">
+      <button class="back-btn" onclick="navigateTo('page-home')" aria-label="返回首页">← 返回</button>
+      <div class="page-title-block">
+        <span class="page-label">MISSION SELECT // 任务选择</span>
+        <h2 class="page-title">选择关卡</h2>
+      </div>
+    </header>
+
+    <!-- 难度选择器 -->
+    <div class="difficulty-bar">
+      <span class="diff-label">难度模式</span>
+      <div class="diff-btns">
+        <button class="diff-btn" data-diff="easy"   onclick="setDifficulty('easy')">简单</button>
+        <button class="diff-btn active" data-diff="normal" onclick="setDifficulty('normal')">标准</button>
+        <button class="diff-btn" data-diff="hard"   onclick="setDifficulty('hard')">困难</button>
+      </div>
+      <span class="diff-desc" id="diff-desc">时间 ×1.0 · 标准惩罚 · 提示 ×2</span>
+    </div>
+
+    <!-- 关卡卡片由 JS 动态生成 -->
+    <div class="levels-grid" id="levels-grid" role="list"></div>
+  </section>
+
+
+  <!-- ============================
+       PAGE: 游戏主界面 GAME
+  ============================= -->
+  <section id="page-game" class="page">
+
+    <!-- 游戏顶部 HUD -->
+    <div class="game-hud">
+      <div class="hud-left">
+        <span class="hud-level-badge">LV <span id="hud-level-num">01</span></span>
+        <span class="hud-level-title" id="hud-level-title">人像生成异常</span>
+        <span class="hud-level-type" id="hud-level-type">图像评测</span>
+      </div>
+      <div class="hud-center">
+        <div class="timer-wrap" id="timer-wrap">
+          <div class="timer-label">TIME</div>
+          <div class="timer-value" id="timer-value">90</div>
+          <div class="timer-bar-outer"><div class="timer-bar-inner" id="timer-bar"></div></div>
+        </div>
+      </div>
+      <div class="hud-center-right">
+        <div class="combo-wrap" id="combo-wrap">
+          <div class="combo-label">COMBO</div>
+          <div class="combo-value" id="combo-value">×1</div>
+        </div>
+        <div class="score-wrap">
+          <div class="score-label">SCORE</div>
+          <div class="score-value" id="score-value">000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主游戏区域 -->
+    <div class="game-layout">
+
+      <!-- 画布区域 -->
+      <div class="canvas-container" id="canvas-container">
+        <canvas id="game-canvas" width="800" height="550" aria-label="AI生成画面评测区"></canvas>
+        <!-- 动态叠加的标记点 -->
+        <div class="markers-layer" id="markers-layer" aria-hidden="true"></div>
+        <!-- 扫描动画 -->
+        <div class="canvas-scan-line" aria-hidden="true"></div>
+        <!-- 操作提示 -->
+        <div class="canvas-tip" id="canvas-tip">🔍 点击画面中存在问题的区域</div>
+      </div>
+
+      <!-- 右侧信息面板 -->
+      <aside class="game-sidebar" aria-label="游戏信息面板">
+
+        <div class="sidebar-block">
+          <div class="sidebar-block-title">MISSION STATUS</div>
+          <div class="progress-info">
+            <span class="prog-label">已发现</span>
+            <span class="prog-found neon-green" id="found-count">0</span>
+            <span class="prog-sep">/</span>
+            <span class="prog-total" id="total-count">3</span>
+            <span class="prog-unit">个 Badcase</span>
+          </div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar-fill" id="prog-bar-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="sidebar-block">
+          <div class="sidebar-block-title">TASK BRIEFING</div>
+          <p class="task-brief" id="task-brief">仔细观察画面，找出所有AI生成缺陷</p>
+        </div>
+
+        <div class="sidebar-block detection-log-block">
+          <div class="sidebar-block-title">DETECTION LOG</div>
+          <div class="detection-log" id="detection-log">
+            <div class="log-empty">// 等待侦测...</div>
+          </div>
+        </div>
+
+        <div class="sidebar-block">
+          <div class="sidebar-block-title">BADCASE REFERENCE</div>
+          <div class="type-ref-grid" id="type-ref-grid">
+            <!-- 由JS填充，可标记已找到的类型 -->
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <div class="game-controls">
+      <button class="btn btn-sm btn-outline" onclick="backToLevels()">◀ 关卡选择</button>
+      <button class="btn btn-sm btn-outline btn-warn" onclick="restartLevel()">↺ 重开本关</button>
+      <button class="btn btn-sm btn-outline btn-hint" id="hint-btn" onclick="useHint()">
+        💡 提示扫描 (<span id="hint-count">2</span>)
+      </button>
+      <button class="btn btn-sm btn-primary" onclick="submitLevel()">提交评测 ✓</button>
+    </div>
+
+  </section>
+
+
+  <!-- ============================
+       PAGE: 结果报告 RESULTS
+  ============================= -->
+  <section id="page-results" class="page">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="page-header">
+      <div class="page-title-block">
+        <span class="page-label">EVALUATION REPORT // 评测报告</span>
+        <h2 class="page-title">评测结果</h2>
+      </div>
+    </header>
+
+    <div class="results-wrap">
+      <div class="report-card">
+
+        <!-- 报告头部：评级 + 分数 -->
+        <div class="report-head">
+          <div class="report-rating-block">
+            <div class="report-rating-badge" id="rpt-rating-badge">S</div>
+            <div class="report-rating-label" id="rpt-rating-label">AI 评测专家</div>
+          </div>
+          <div class="report-info-block">
+            <div class="rpt-level-name" id="rpt-level-name">人像生成异常</div>
+            <div class="rpt-level-type" id="rpt-level-type">图像评测</div>
+          </div>
+          <div class="report-score-block">
+            <div class="rpt-score-val" id="rpt-score-val">100</div>
+            <div class="rpt-score-label">TOTAL SCORE</div>
+          </div>
+        </div>
+
+        <!-- 数据统计 -->
+        <div class="report-stats">
+          <div class="rpt-stat-box">
+            <div class="rpt-stat-val neon-green" id="rpt-correct">3</div>
+            <div class="rpt-stat-label">正确识别</div>
+          </div>
+          <div class="rpt-stat-box">
+            <div class="rpt-stat-val" id="rpt-total-bc">3</div>
+            <div class="rpt-stat-label">总 Badcase</div>
+          </div>
+          <div class="rpt-stat-box">
+            <div class="rpt-stat-val neon-blue" id="rpt-accuracy">100%</div>
+            <div class="rpt-stat-label">正确率</div>
+          </div>
+          <div class="rpt-stat-box">
+            <div class="rpt-stat-val neon-red" id="rpt-misclicks">0</div>
+            <div class="rpt-stat-label">误判次数</div>
+          </div>
+          <div class="rpt-stat-box">
+            <div class="rpt-stat-val neon-purple" id="rpt-max-combo">×1</div>
+            <div class="rpt-stat-label">最高连击</div>
+          </div>
+          <div class="rpt-stat-box">
+            <div class="rpt-stat-val neon-yellow" id="rpt-bonus">+0</div>
+            <div class="rpt-stat-label">奖励积分</div>
+          </div>
+        </div>
+
+        <!-- 识别记录 -->
+        <div class="report-section">
+          <h3 class="rpt-section-title">识别记录</h3>
+          <div id="rpt-findings-list" class="rpt-findings-list"></div>
+        </div>
+
+        <!-- 模型问题分析 -->
+        <div class="report-section">
+          <h3 class="rpt-section-title">模型问题分析</h3>
+          <div class="rpt-analysis-text" id="rpt-analysis-text"></div>
+        </div>
+
+        <!-- 优化建议 -->
+        <div class="report-section">
+          <h3 class="rpt-section-title">优化建议</h3>
+          <div class="rpt-suggestion-text" id="rpt-suggestion-text"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="results-controls">
+      <button class="btn btn-outline btn-purple" onclick="navigateTo('page-levels')">再玩一关</button>
+      <button class="btn btn-primary" onclick="navigateTo('page-home')">返回主页</button>
+    </div>
+  </section>
+
+
+  <!-- ============================
+       PAGE: 项目介绍 ABOUT
+  ============================= -->
+  <section id="page-about" class="page">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="page-header">
+      <button class="back-btn" onclick="navigateTo('page-home')" aria-label="返回首页">← 返回</button>
+      <div class="page-title-block">
+        <span class="page-label">PROJECT INFO // 项目信息</span>
+        <h2 class="page-title">项目介绍</h2>
+      </div>
+    </header>
+
+    <div class="about-content">
+
+      <div class="about-hero">
+        <h3 class="about-project-title">Badcase Detective</h3>
+        <h4 class="about-project-subtitle">AI 漏洞侦探</h4>
+        <p class="about-summary">基于 AIGC 内容评测流程设计的网页互动小游戏，通过点击找茬和错误归因机制，模拟 AI 图像 / 视频评测中的 Badcase 识别流程。</p>
+      </div>
+
+      <div class="about-grid">
+
+        <div class="about-card">
+          <h4 class="about-card-title">项目目标</h4>
+          <ul class="about-list">
+            <li>将 AI 评测工作流转化为互动游戏机制</li>
+            <li>展示 AIGC Badcase 分类与归因能力</li>
+            <li>展示数据标注、模型评测和报告分析能力</li>
+            <li>形成可在线试玩的个人作品集项目</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h4 class="about-card-title">我的职责</h4>
+          <ul class="about-list">
+            <li>游戏创意策划</li>
+            <li>玩法规则设计</li>
+            <li>Badcase 分类体系设计</li>
+            <li>AI 评测维度设计</li>
+            <li>前端原型开发</li>
+            <li>页面部署与作品集包装</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h4 class="about-card-title">技术栈</h4>
+          <div class="tech-tags">
+            <span class="tech-tag">HTML5</span>
+            <span class="tech-tag">CSS3</span>
+            <span class="tech-tag">JavaScript</span>
+            <span class="tech-tag">Canvas API</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <h4 class="about-card-title">核心亮点</h4>
+          <ul class="about-list highlight-list">
+            <li><span class="hl neon-blue">◆</span> 以游戏化方式展示 AI 评测能力</li>
+            <li><span class="hl neon-purple">◆</span> Badcase 识别转化为点击交互</li>
+            <li><span class="hl neon-green">◆</span> 自动生成专业评测报告</li>
+            <li><span class="hl neon-yellow">◆</span> 可扩展为真实 AIGC 评测平台原型</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="about-deploy">
+        <h4 class="about-card-title">部署方式</h4>
+        <p>将项目文件夹上传至 <strong>Netlify</strong> 或 <strong>Vercel</strong>，直接拖拽 <code>badcase-detective/</code> 文件夹即可一键发布。无需后端，无需数据库。</p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ============================
+       MODAL: Badcase 类型选择
+  ============================= -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">BADCASE CLASSIFIER</div>
+        <div class="modal-subtitle">选择该区域的问题类型</div>
+      </div>
+      <div class="modal-coord-info" id="modal-coord-info">区域坐标: — </div>
+      <div class="modal-options" id="modal-options">
+        <!-- 由 JS 动态生成 8 个类型按钮 -->
+      </div>
+      <button class="modal-cancel-btn" onclick="closeModal()">✕ 取消 / CANCEL</button>
+    </div>
+  </div>
+
+
+  <!-- ============================
+       TOAST 提示框
+  ============================= -->
+  <div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>
+
+
+  <script src="script.js"></script>
+</body>
+</html>
