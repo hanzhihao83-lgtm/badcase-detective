@@ -66,19 +66,19 @@ function getBestRecord(levelId) {
    Badcase 类型定义（13种）
    ═══════════════════════════════════════════════════════════ */
 const BADCASE_TYPES = [
-  { id: 'fingers',   label: '多手指',    icon: '✋' },
-  { id: 'face',      label: '人脸崩坏',  icon: '👤' },
-  { id: 'text',      label: '文字乱码',  icon: '🔤' },
-  { id: 'clip',      label: '物体穿模',  icon: '◈'  },
-  { id: 'deform',    label: '主体变形',  icon: '⚠'  },
-  { id: 'cut',       label: '镜头不连续',icon: '🎬' },
-  { id: 'motion',    label: '动作不自然',icon: '⚡' },
-  { id: 'semantic',  label: '语义不一致',icon: '🧠' },
-  { id: 'lighting',  label: '光影错误',  icon: '☀' },
-  { id: 'texture',   label: '纹理重复',  icon: '⬛' },
-  { id: 'perspective', label: '透视畸变',icon: '⬡' },
-  { id: 'colorbleed', label: '色彩溢出', icon: '🎨' },
-  { id: 'bodymerge', label: '肢体融合',  icon: '🔗' },
+  { id: 'fingers',     label: '多手指',    icon: '✋', dim: '人体结构',  desc: '手部出现 6 根或以上手指，或手指结构严重变形' },
+  { id: 'face',        label: '人脸崩坏',  icon: '👤', dim: '人体结构',  desc: '五官位置错位、出现幽灵重影或面部对称性严重失常' },
+  { id: 'text',        label: '文字乱码',  icon: '🔤', dim: '语义内容',  desc: '画面中文字混入无意义符号、字形错误或完全不可读' },
+  { id: 'clip',        label: '物体穿模',  icon: '◈',  dim: '空间关系',  desc: '两个物体在空间上发生不合理的相互穿插或嵌入' },
+  { id: 'deform',      label: '主体变形',  icon: '⚠',  dim: '人体结构',  desc: '主体（人/动物/物体）比例异常，如头部过小或四肢扭曲' },
+  { id: 'cut',         label: '镜头不连续',icon: '🎬', dim: '时序一致性', desc: '相邻视频帧间背景颜色、光照或场景发生突变，无过渡' },
+  { id: 'motion',      label: '动作不自然',icon: '⚡', dim: '时序一致性', desc: '关节角度超出人体运动极限，或肢体运动轨迹在物理上不合理' },
+  { id: 'semantic',    label: '语义不一致',icon: '🧠', dim: '语义内容',  desc: '画面中出现与场景主题无关的物体，或内容违背常识逻辑' },
+  { id: 'lighting',    label: '光影错误',  icon: '☀',  dim: '光照渲染',  desc: '阴影方向与光源位置矛盾，或主体受光方向与环境不一致' },
+  { id: 'texture',     label: '纹理重复',  icon: '⬛', dim: '材质细节',  desc: '大面积材质区域出现明显的复制粘贴纹理块，缺乏随机性' },
+  { id: 'perspective', label: '透视畸变',  icon: '⬡',  dim: '空间关系',  desc: '建筑或场景中的线条不遵循统一消失点，透视逻辑矛盾' },
+  { id: 'colorbleed',  label: '色彩溢出',  icon: '🎨', dim: '色彩细节',  desc: '某区域颜色向周围渗透晕染，污染相邻区域，形成不自然色晕' },
+  { id: 'bodymerge',   label: '肢体融合',  icon: '🔗', dim: '人体结构',  desc: '两个主体的肢体在接触区域边界消失，融合为一个连续体' },
 ];
 
 /* ═══════════════════════════════════════════════════════════
@@ -403,7 +403,15 @@ function startLevel(levelId) {
   document.getElementById('hud-level-title').textContent = level.title;
   document.getElementById('hud-level-type').textContent  = level.type;
   document.getElementById('total-count').textContent     = level.badcases.length;
-  document.getElementById('task-brief').textContent      = level.description;
+
+  // 难度分层任务简报
+  const bcCount = level.badcases.length;
+  const briefByDiff = {
+    easy: level.description,
+    normal: `${level.type} · 画面中共有 ${bcCount} 处 AI 生成缺陷，请仔细观察并完成归因分析。`,
+    hard:   `[ 高级评测 ] 发现并归因画面中全部 AI 生成缺陷。`,
+  };
+  document.getElementById('task-brief').textContent = briefByDiff[currentDifficulty];
   updateScoreDisplay(0);
   updateComboDisplay(0);
   updateProgress();
@@ -421,15 +429,64 @@ function startLevel(levelId) {
   setTimeout(() => startTimer(), 280);
 }
 
+/* 区域方位辅助 */
+function getZoneHint(x, y) {
+  const h = x < 33 ? '左' : x > 67 ? '右' : '中';
+  const v = y < 33 ? '上' : y > 67 ? '下' : '中';
+  if (h === '中' && v === '中') return '画面中央';
+  if (v === '中') return h + '侧中部';
+  if (h === '中') return '上方中部'.replace('上方', v === '上' ? '上方' : '下方');
+  return h + v + '方';
+}
+
 function buildTypeRefGrid() {
-  const grid = document.getElementById('type-ref-grid');
+  const level       = gameState.currentLevel;
+  const levelTypes  = level.badcases.map(bc => bc.type);
+  const refBlock    = document.getElementById('badcase-ref-block');
+  const hintBlock   = document.getElementById('easy-hint-block');
+  const grid        = document.getElementById('type-ref-grid');
   grid.innerHTML = '';
-  BADCASE_TYPES.forEach(t => {
-    const el = document.createElement('div');
-    el.className      = 'type-ref-item';
-    el.textContent    = t.label;
-    el.dataset.typeId = t.id;
-    grid.appendChild(el);
+
+  /* ── 困难模式：完全隐藏参考和提示 ─────────────── */
+  if (currentDifficulty === 'hard') {
+    refBlock.style.display  = 'none';
+    hintBlock.style.display = 'none';
+    return;
+  }
+  refBlock.style.display = '';
+
+  /* ── 简单模式：只显示本关包含的类型 + 区域提示 ── */
+  if (currentDifficulty === 'easy') {
+    hintBlock.style.display = '';
+    const zones = level.badcases.map(bc => getZoneHint(bc.x, bc.y));
+    document.getElementById('easy-hint-zones').innerHTML =
+      zones.map(z => `<span class="hint-zone-tag">${z}</span>`).join('');
+
+    BADCASE_TYPES.filter(t => levelTypes.includes(t.label)).forEach(t => {
+      const el = document.createElement('div');
+      el.className      = 'type-ref-item type-ref-highlight';
+      el.dataset.typeId = t.id;
+      el.innerHTML = `<span class="ref-icon">${t.icon}</span><span class="ref-label">${t.label}</span>`;
+      grid.appendChild(el);
+    });
+    return;
+  }
+
+  /* ── 标准模式：显示全部 13 种 + 维度分组标题 ──── */
+  hintBlock.style.display = 'none';
+  const dims = [...new Set(BADCASE_TYPES.map(t => t.dim))];
+  dims.forEach(dim => {
+    const header = document.createElement('div');
+    header.className   = 'ref-dim-header';
+    header.textContent = dim;
+    grid.appendChild(header);
+    BADCASE_TYPES.filter(t => t.dim === dim).forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'type-ref-item';
+      el.dataset.typeId = t.id;
+      el.innerHTML = `<span class="ref-icon">${t.icon}</span><span class="ref-label">${t.label}</span>`;
+      grid.appendChild(el);
+    });
   });
 }
 
@@ -641,17 +698,58 @@ function placeMarker(xPct, yPct, type) {
    ═══════════════════════════════════════════════════════════ */
 function showModal(badcase, xPct, yPct) {
   gameState.pendingBadcase = badcase;
+  const zoneLabel = getZoneHint(xPct, yPct);
   document.getElementById('modal-coord-info').textContent =
-    `区域坐标：X: ${xPct.toFixed(1)}%  |  Y: ${yPct.toFixed(1)}%`;
+    `区域：${zoneLabel}  |  坐标 X: ${xPct.toFixed(1)}%  Y: ${yPct.toFixed(1)}%`;
+
   const opts = document.getElementById('modal-options');
   opts.innerHTML = '';
-  BADCASE_TYPES.forEach(t => {
-    const btn = document.createElement('button');
-    btn.className = 'modal-type-btn';
-    btn.innerHTML = `<span class="mtype-icon">${t.icon}</span>${t.label}`;
-    btn.onclick = () => selectType(t.label);
-    opts.appendChild(btn);
-  });
+
+  // 简单模式只展示本关出现的类型（降低选项量）
+  const levelTypes = gameState.currentLevel.badcases.map(bc => bc.type);
+  const typePool   = currentDifficulty === 'easy'
+    ? BADCASE_TYPES.filter(t => levelTypes.includes(t.label))
+    : BADCASE_TYPES;
+
+  // 标准/困难按维度分组渲染
+  if (currentDifficulty !== 'easy') {
+    const dims = [...new Set(typePool.map(t => t.dim))];
+    dims.forEach(dim => {
+      const g = document.createElement('div');
+      g.className   = 'modal-dim-group';
+      g.innerHTML   = `<div class="modal-dim-label">${dim}</div>`;
+      typePool.filter(t => t.dim === dim).forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'modal-type-btn';
+        btn.innerHTML = `<span class="mtype-icon">${t.icon}</span>
+          <span class="mtype-text">
+            <span class="mtype-label">${t.label}</span>
+            <span class="mtype-desc">${t.desc}</span>
+          </span>`;
+        btn.onclick = () => selectType(t.label);
+        g.appendChild(btn);
+      });
+      opts.appendChild(g);
+    });
+  } else {
+    // 简单模式：大按钮 + 完整描述
+    typePool.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'modal-type-btn modal-type-btn-easy';
+      btn.innerHTML = `<span class="mtype-icon">${t.icon}</span>
+        <span class="mtype-text">
+          <span class="mtype-label">${t.label}</span>
+          <span class="mtype-desc">${t.desc}</span>
+        </span>`;
+      btn.onclick = () => selectType(t.label);
+      opts.appendChild(btn);
+    });
+  }
+
+  // 难度标签
+  const diffLabels = { easy: '🟢 简单模式', normal: '🔵 标准模式', hard: '🔴 困难模式' };
+  document.getElementById('modal-diff-badge').textContent = diffLabels[currentDifficulty];
+
   document.getElementById('modal-overlay').classList.remove('hidden');
 }
 function closeModal() {
@@ -693,7 +791,10 @@ function selectType(selectedType) {
 
 function markTypeRefFound(type) {
   document.querySelectorAll('.type-ref-item').forEach(el => {
-    if (el.textContent === type) el.classList.add('found');
+    const label = el.querySelector('.ref-label');
+    if ((label ? label.textContent : el.textContent).trim() === type) {
+      el.classList.add('found');
+    }
   });
 }
 

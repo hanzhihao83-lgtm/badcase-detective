@@ -357,11 +357,17 @@
           </div>
         </div>
 
-        <div class="sidebar-block">
+        <!-- 简单模式区域提示（hard/normal 时 display:none） -->
+        <div class="sidebar-block" id="easy-hint-block" style="display:none">
+          <div class="sidebar-block-title">EASY HINT · 区域提示</div>
+          <p class="hint-block-label">异常区域分布</p>
+          <div class="hint-zones-wrap" id="easy-hint-zones"></div>
+        </div>
+
+        <!-- Badcase 参考（hard 时 display:none） -->
+        <div class="sidebar-block" id="badcase-ref-block">
           <div class="sidebar-block-title">BADCASE REFERENCE</div>
-          <div class="type-ref-grid" id="type-ref-grid">
-            <!-- 由JS填充，可标记已找到的类型 -->
-          </div>
+          <div class="type-ref-grid" id="type-ref-grid"></div>
         </div>
 
       </aside>
@@ -555,7 +561,10 @@
         <div class="modal-title" id="modal-title">BADCASE CLASSIFIER</div>
         <div class="modal-subtitle">选择该区域的问题类型</div>
       </div>
-      <div class="modal-coord-info" id="modal-coord-info">区域坐标: — </div>
+      <div class="modal-meta-row">
+        <div class="modal-coord-info" id="modal-coord-info">区域坐标: — </div>
+        <div class="modal-diff-badge" id="modal-diff-badge">🔵 标准模式</div>
+      </div>
       <div class="modal-options" id="modal-options">
         <!-- 由 JS 动态生成 8 个类型按钮 -->
       </div>
